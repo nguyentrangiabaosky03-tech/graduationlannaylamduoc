@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lễ Tốt Nghiệp 🎓</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #ffb6c1 0%, #ffd6e0 45%, #fff5f7 75%, #ffc2d4 100%);
+  font-family: 'Quicksand', sans-serif;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  overflow: hidden; position: relative; user-select: none;
+}
+.bg-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.bh { position: absolute; animation: floatUp linear infinite; opacity: 0; }
+@keyframes floatUp {
+  0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.28; }
+  90%  { opacity: 0.18; }
+  100% { transform: translateY(-10vh) rotate(25deg); opacity: 0; }
+}
+.scene {
+  position: relative; z-index: 1; text-align: center;
+  padding: 20px 24px; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; max-width: 620px; width: 100%;
+}
+.progress-dots { display: flex; gap: 8px; margin-bottom: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(233,30,140,0.18); transition: all 0.3s; }
+.dot.active { background: #e91e8c; transform: scale(1.4); }
+.dot.done { background: #f48fb1; }
+
+.question-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(22px, 5vw, 40px);
+  font-weight: 900; color: #e91e8c;
+  text-shadow: 2px 3px 0 #ffb6c1, 0 0 30px rgba(233,30,140,0.12);
+  line-height: 1.35; margin-bottom: 4px; transition: opacity 0.25s;
+}
+.cat-wrap { position: relative; width: 220px; height: 220px; margin: 6px 0; }
+.cat-img {
+  width: 200px; height: 200px; object-fit: contain;
+  filter: drop-shadow(0 10px 25px rgba(233,30,140,0.25));
+  animation: catBob 3s ease-in-out infinite; border-radius: 50%;
+}
+@keyframes catBob {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-10px) rotate(-2deg); }
+  70% { transform: translateY(-5px) rotate(2deg); }
+}
+.cat-img.shake { animation: catShake 0.5s ease; }
+@keyframes catShake {
+  0%,100% { transform: rotate(0); }
+  20% { transform: rotate(-10deg) translateX(-8px); }
+  40% { transform: rotate(10deg) translateX(8px); }
+  60% { transform: rotate(-6deg) translateX(-5px); }
+  80% { transform: rotate(6deg) translateX(5px); }
+}
+.bubble {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  background: white; border-radius: 20px; padding: 7px 16px;
+  font-size: 13px; font-weight: 700; color: #e91e8c; white-space: nowrap;
+  box-shadow: 0 4px 18px rgba(233,30,140,0.18); opacity: 0;
+  pointer-events: none; transition: opacity 0.3s;
+}
+.bubble::after {
+  content: ''; position: absolute; bottom: -8px; left: 50%;
+  transform: translateX(-50%); border: 8px solid transparent;
+  border-top-color: white; border-bottom: 0;
+}
+.bubble.show { opacity: 1; }
+
+.btn-group {
+  display: flex; gap: 16px; align-items: center;
+  justify-content: center; margin-top: 14px; min-height: 72px;
+}
+.btn-yes {
+  background: #4caf50; color: white; border: none;
+  padding: 18px 54px; border-radius: 18px;
+  font-size: clamp(20px, 4vw, 28px);
+  font-family: 'Nunito', sans-serif; font-weight: 900; cursor: pointer;
+  box-shadow: 0 6px 0 #2e7d32, 0 12px 30px rgba(76,175,80,0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+  text-decoration: none; display: inline-block; line-height: 1;
+}
+.btn-yes:hover { transform: translateY(-3px); box-shadow: 0 9px 0 #2e7d32, 0 18px 35px rgba(76,175,80,0.45); }
+.btn-yes:active { transform: translateY(4px); box-shadow: 0 2px 0 #2e7d32; }
+.btn-no {
+  background: #e53935; color: white; border: none;
+  padding: 14px 32px; border-radius: 14px; font-size: 20px;
+  font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer;
+  box-shadow: 0 5px 0 #b71c1c, 0 8px 20px rgba(229,57,53,0.35);
+  transition: transform 0.15s, box-shadow 0.15s, font-size 0.4s, padding 0.4s, opacity 0.5s;
+  white-space: nowrap;
+}
+.btn-no:hover { transform: translateY(-2px); }
+.btn-no:active { transform: translateY(3px); box-shadow: 0 2px 0 #b71c1c; }
+
+.hearts-row { display: flex; gap: 10px; margin-top: 14px; font-size: 22px; opacity: 0.45; }
+
+/* Music player bar */
+.music-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+  border-top: 1.5px solid #fce4ec;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 20px;
+}
+.music-info { flex: 1; text-align: left; }
+.music-title { font-size: 13px; font-weight: 700; color: #e91e8c; }
+.music-artist { font-size: 11px; color: #aaa; }
+.music-controls { display: flex; align-items: center; gap: 10px; }
+.ctrl-btn {
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  line-height: 1; padding: 4px; transition: transform 0.15s;
+}
+.ctrl-btn:hover { transform: scale(1.2); }
+.vol-slider { width: 70px; accent-color: #e91e8c; }
+.music-disc {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #e91e8c, #f48fb1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; animation: spin 4s linear infinite; flex-shrink: 0;
+}
+.music-disc.paused { animation-play-state: paused; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="bg-hearts" id="bgHearts"></div>
+
+<div class="scene">
+  <div class="progress-dots" id="dots"></div>
+  <div class="question-text" id="qText">Will you come to my<br>Lễ Tốt Nghiệp? 🎓</div>
+  <div class="cat-wrap">
+    <div class="bubble" id="bubble">Đồng ý đi nào! 🥺</div>
+    <img class="cat-img" id="catImg"
+      src="https://media.tenor.com/eNHbizSfVb0AAAAj/lovemode-cute.gif" alt="cute">
+  </div>
+  <div class="btn-group">
+    <a href="yes.html" class="btn-yes" id="yesBtn">Yes 🎉</a>
+    <button class="btn-no" id="noBtn" onclick="handleNo()">No</button>
+  </div>
+  <div class="hearts-row">💗 💕 💗 💕 💗</div>
+</div>
+
+<!-- Music player -->
+<div class="music-bar">
+  <div class="music-disc" id="disc">🎵</div>
+  <div class="music-info">
+    <div class="music-title" id="songTitle">Until I Found You</div>
+    <div class="music-artist" id="songArtist">Stephen Sanchez • Em Beihold</div>
+  </div>
+  <div class="music-controls">
+    <button class="ctrl-btn" id="prevBtn" onclick="prevSong()" title="Bài trước">⏮</button>
+    <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">▶️</button>
+    <button class="ctrl-btn" id="nextBtn" onclick="nextSong()" title="Bài tiếp">⏭</button>
+    <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="0.5" oninput="setVol(this.value)">
+    <button class="ctrl-btn" onclick="toggleMute()" id="muteBtn">🔊</button>
+  </div>
+</div>
+
+<audio id="audio" loop></audio>
+
+<script>
+// ── Playlist ─────────────────────────────────────────────────────
+const SONGS = [
+  {
+    title: 'Đón Ánh Mặt Trời',
+    artist: 'Choco • Trúc Phương ft. Xuân Mạnh',
+    src: 'nhac.mp3',
+    emoji: '🌸'
+  },
+];
+
+let curIdx = 0;
+let playing = false;
+let muted = false;
+const audio = document.getElementById('audio');
+
+function loadSong(idx, autoplay) {
+  const s = SONGS[idx];
+  audio.src = s.src;
+  document.getElementById('songTitle').textContent = s.title;
+  document.getElementById('songArtist').textContent = s.artist;
+  document.getElementById('disc').textContent = s.emoji;
+  if (autoplay) {
+    audio.play().then(() => { playing = true; updatePlayBtn(); })
+               .catch(() => { playing = false; updatePlayBtn(); });
+  }
+}
+
+function updatePlayBtn() {
+  document.getElementById('playBtn').textContent = playing ? '⏸️' : '▶️';
+  const disc = document.getElementById('disc');
+  disc.classList.toggle('paused', !playing);
+}
+
+function togglePlay() {
+  if (playing) { audio.pause(); playing = false; }
+  else { audio.play().catch(()=>{}); playing = true; }
+  updatePlayBtn();
+}
+
+function prevSong() {
+  curIdx = (curIdx - 1 + SONGS.length) % SONGS.length;
+  loadSong(curIdx, playing);
+}
+
+function nextSong() {
+  curIdx = (curIdx + 1) % SONGS.length;
+  loadSong(curIdx, playing);
+}
+
+audio.addEventListener('ended', () => { nextSong(); });
+
+function setVol(v) {
+  audio.volume = v;
+  document.getElementById('muteBtn').textContent = v == 0 ? '🔇' : v < 0.5 ? '🔉' : '🔊';
+}
+
+function toggleMute() {
+  muted = !muted;
+  audio.muted = muted;
+  document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+}
+
+// Autoplay on first interaction
+let started = false;
+function startMusic() {
+  if (started) return; started = true;
+  loadSong(0, true);
+}
+document.addEventListener('click', startMusic, { once: true });
+document.addEventListener('touchstart', startMusic, { once: true });
+loadSong(0, false);
+
+// ── Questions flow ────────────────────────────────────────────────
+const STEPS = [
+  { q:'Will you come to my<br>Lễ Tốt Nghiệp? 🎓',       bubble:'Đồng ý đi nào! 🥺',      no:'No',              cat:'https://media.tenor.com/eNHbizSfVb0AAAAj/lovemode-cute.gif' },
+  { q:'Bạn có chắc là<br>không đến không? 😢',            bubble:'Bạn ơi... 😭',            no:'Ừ, chắc chắn',    cat:'https://media1.tenor.com/m/qBFG23pj0CoAAAAd/cute-cat-cry.gif' },
+  { q:'Nhưng mình sẽ<br>buồn lắm đó! 💔',                 bubble:'Nghĩ lại đi!! 🥺',        no:'Thôi kệ...',      cat:'https://media1.tenor.com/m/7iLrQ1yFJgQAAAAd/cat-sad.gif' },
+  { q:'Thật sự không<br>đến được sao? 🫣',                 bubble:'Cứu với!! 😱',            no:'Không được thật', cat:'https://media1.tenor.com/m/6N3Zl6LMnf8AAAAd/chiikawa-chiikawa-meme.gif' },
+  { q:'Mình xin bạn đó 🙏<br>Đến được không ạ?',          bubble:'Xin bạn mà!! 💕',         no:'Hmm... không',    cat:'https://media1.tenor.com/m/Yj5FZbMo3IsAAAAd/cat-beg.gif' },
+  { q:'Bạn có trái tim<br>không vậy?? 😤💔',              bubble:'Lần cuối hỏi!! 😤',       no:'Nope lol',        cat:'https://media1.tenor.com/m/d-yAOOSzz0QAAAAd/cat-mad.gif' },
+  { q:'OK lần CUỐI nhé —<br>Đến nha bạn ơi? 🌸',         bubble:'Cơ hội cuối!! ✨',         no:'...',             cat:'https://media.tenor.com/eNHbizSfVb0AAAAj/lovemode-cute.gif' },
+];
+
+let step = 0;
+const dotsEl = document.getElementById('dots');
+STEPS.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.id = 'dot'+i;
+  dotsEl.appendChild(d);
+});
+function updateDots() {
+  STEPS.forEach((_,i) => {
+    document.getElementById('dot'+i).className =
+      'dot'+(i<step?' done':i===step?' active':'');
+  });
+}
+
+function handleNo() {
+  const cat = document.getElementById('catImg');
+  const bubble = document.getElementById('bubble');
+  const noBtn = document.getElementById('noBtn');
+  const qText = document.getElementById('qText');
+  cat.classList.remove('shake'); void cat.offsetWidth; cat.classList.add('shake');
+  step++;
+  if (step >= STEPS.length) {
+    qText.innerHTML = 'Thôi được rồi!! 😂<br>Bạn <span style="color:#e91e8c;text-decoration:underline dotted">PHẢI</span> đến đó nha!! 🎓';
+    noBtn.style.opacity = '0'; noBtn.style.transform = 'scale(0)'; noBtn.style.pointerEvents = 'none';
+    bubble.textContent = 'Không có lựa chọn khác! 😂'; bubble.classList.add('show');
+    cat.src = 'https://media.tenor.com/eNHbizSfVb0AAAAj/lovemode-cute.gif';
+    updateDots(); return;
+  }
+  const s = STEPS[step];
+  qText.style.opacity = '0';
+  setTimeout(() => { qText.innerHTML = s.q; qText.style.opacity = '1'; }, 220);
+  cat.src = s.cat;
+  bubble.textContent = s.bubble; bubble.classList.add('show');
+  setTimeout(() => bubble.classList.remove('show'), 2600);
+  const sz = Math.max(12, 20 - step * 1.2);
+  const px = Math.max(14, 32 - step * 2.5);
+  const py = Math.max(8,  14 - step);
+  noBtn.style.fontSize = sz+'px'; noBtn.style.padding = py+'px '+px+'px'; noBtn.textContent = s.no;
+  updateDots();
+}
+
+// Floating bg hearts
+const bgH = document.getElementById('bgHearts');
+['💗','💕','🌸','✨','🎀','💖','🎓','⭐'].forEach(s => {
+  for (let j=0;j<5;j++) {
+    const el = document.createElement('div');
+    el.className='bh'; el.textContent=s;
+    el.style.left = Math.random()*100+'vw';
+    el.style.animationDuration = (9+Math.random()*10)+'s';
+    el.style.animationDelay = (Math.random()*14)+'s';
+    el.style.fontSize = (13+Math.random()*13)+'px';
+    bgH.appendChild(el);
+  }
+});
+</script>
+</body>
+</html>

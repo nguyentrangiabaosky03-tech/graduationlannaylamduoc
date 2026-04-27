@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yay! Tốt Nghiệp! 🎓</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,900;1,900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  width: 100vw;
+  background: radial-gradient(ellipse at 60% 40%, #ffb6cb 0%, #ff8fab 40%, #ffb6cb 70%, #ffd6e3 100%);
+  font-family: 'Quicksand', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Confetti canvas */
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Main content */
+.page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  padding: 0 20px;
+  text-align: center;
+}
+
+/* Big title — italic bold like the screenshot */
+.big-title {
+  font-family: 'Nunito', sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(30px, 6vw, 58px);
+  color: #c2185b;
+  text-shadow: 3px 3px 0 rgba(255,255,255,0.4);
+  line-height: 1.2;
+  margin-bottom: 10px;
+  animation: fadeDown 0.7s ease-out both;
+}
+.big-title .party { font-style: normal; }
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-25px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* GIF character */
+.char-wrap {
+  position: relative;
+  width: min(340px, 80vw);
+  height: min(300px, 70vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: popIn 0.8s 0.2s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.char-gif {
+  width: min(280px, 70vw);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 0px transparent);
+}
+
+/* Floating sparkles around gif */
+.sparkle {
+  position: absolute;
+  font-size: clamp(16px, 3vw, 24px);
+  animation: sparkFloat ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sparkFloat {
+  0%,100% { transform: translateY(0) scale(1); opacity: 0.9; }
+  50%      { transform: translateY(-12px) scale(1.2); opacity: 1; }
+}
+
+/* Subtitle */
+.sub-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  font-size: clamp(16px, 3vw, 26px);
+  color: #c2185b;
+  margin-top: 6px;
+  animation: fadeUp 0.7s 0.5s ease-out both;
+  letter-spacing: 0.3px;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.sub-text2 {
+  font-size: clamp(13px, 2vw, 18px);
+  color: rgba(194, 24, 91, 0.7);
+  margin-top: 6px;
+  font-weight: 700;
+  animation: fadeUp 0.7s 0.7s ease-out both;
+  line-height: 1.7;
+}
+
+/* Floating mini hearts bg */
+.bg-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.bh { position: absolute; animation: floatH linear infinite; }
+@keyframes floatH {
+  0%   { transform: translateY(110vh); opacity: 0; }
+  10%  { opacity: 0.25; }
+  90%  { opacity: 0.15; }
+  100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* Music bar */
+.music-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(14px);
+  border-top: 1.5px solid #fce4ec;
+  display: flex; align-items: center; gap: 12px; padding: 10px 18px;
+}
+.music-disc {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, #e91e8c, #f48fb1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+  animation: spinDisc 4s linear infinite;
+}
+.music-disc.paused { animation-play-state: paused; }
+@keyframes spinDisc { to { transform: rotate(360deg); } }
+.music-info { flex: 1; text-align: left; overflow: hidden; }
+.music-title { font-size: 13px; font-weight: 700; color: #c2185b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-artist { font-size: 11px; color: #aaa; }
+.music-controls { display: flex; align-items: center; gap: 8px; }
+.ctrl-btn { background: none; border: none; font-size: 20px; cursor: pointer; padding: 4px; transition: transform 0.15s; line-height: 1; }
+.ctrl-btn:hover { transform: scale(1.2); }
+.vol-slider { width: 65px; accent-color: #e91e8c; }
+
+/* Back link */
+.back-link {
+  position: fixed; top: 16px; left: 20px; z-index: 10;
+  color: rgba(194,24,91,0.6); font-size: 13px; font-weight: 700;
+  text-decoration: none;
+}
+.back-link:hover { color: #c2185b; }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div class="bg-hearts" id="bgH"></div>
+<a class="back-link" href="index.html">← Quay lại</a>
+
+<div class="page">
+
+  <!-- Big italic title like screenshot -->
+  <div class="big-title">
+    Biết ngay là bạn sẽ đến! <span class="party">🎉</span>
+  </div>
+
+  <!-- Cute hugging gif -->
+  <div class="char-wrap">
+    <span class="sparkle" style="top:10%;left:8%;animation-duration:2.1s;animation-delay:0s">💛</span>
+    <span class="sparkle" style="top:5%;left:75%;animation-duration:1.8s;animation-delay:0.3s">✨</span>
+    <span class="sparkle" style="top:70%;left:5%;animation-duration:2.4s;animation-delay:0.6s">💗</span>
+    <span class="sparkle" style="top:75%;right:8%;animation-duration:2s;animation-delay:0.1s">💛</span>
+    <span class="sparkle" style="top:30%;right:4%;animation-duration:1.9s;animation-delay:0.8s">✨</span>
+    <span class="sparkle" style="top:55%;left:10%;animation-duration:2.2s;animation-delay:0.4s">💗</span>
+
+    <!-- Hugging / celebrating chiikawa-style gif -->
+    <img class="char-gif"
+      src="https://media1.tenor.com/m/eNHbizSfVb0AAAAd/lovemode-cute.gif"
+      alt="cute characters celebrating"
+      onerror="this.src='https://media.tenor.com/eNHbizSfVb0AAAAj/lovemode-cute.gif'">
+  </div>
+
+  <div class="sub-text">Bạn vừa làm mình hạnh phúc nhất hôm nay! 💕</div>
+  <div class="sub-text2">
+    Hẹn gặp bạn tại lễ tốt nghiệp nhé 🎓🌸<br>
+    Mình sẽ nhắn chi tiết sớm!
+  </div>
+
+</div>
+
+<!-- Music bar -->
+<div class="music-bar">
+  <div class="music-disc" id="disc">🌸</div>
+  <div class="music-info">
+    <div class="music-title">Đón Ánh Mặt Trời</div>
+    <div class="music-artist">Choco • Trúc Phương ft. Xuân Mạnh</div>
+  </div>
+  <div class="music-controls">
+    <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">⏸️</button>
+    <input type="range" class="vol-slider" min="0" max="1" step="0.05" value="0.6" oninput="setVol(this.value)">
+    <button class="ctrl-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+  </div>
+</div>
+
+<audio id="audio" src="nhac.mp3" loop autoplay></audio>
+
+<script>
+// ── Confetti ──────────────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+const COLORS = ['#ff80ab','#f48fb1','#ffeb3b','#ff4081','#ffffff','#ff6090','#ffe57f','#40c4ff','#69f0ae'];
+const pieces = Array.from({length: 200}, () => resetPiece({}));
+
+function resetPiece(p) {
+  p.x = Math.random() * (W || window.innerWidth);
+  p.y = -20 - Math.random() * 200;
+  p.w = 5 + Math.random() * 9;
+  p.h = 8 + Math.random() * 8;
+  p.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+  p.speed = 1.5 + Math.random() * 3.5;
+  p.angle = Math.random() * 360;
+  p.spin  = (Math.random() - 0.5) * 6;
+  p.drift = (Math.random() - 0.5) * 1.5;
+  p.shape = ['rect','circle','rect'][Math.floor(Math.random()*3)];
+  return p;
+}
+
+function drawConfetti() {
+  ctx.clearRect(0, 0, W, H);
+  pieces.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle * Math.PI / 180);
+    ctx.fillStyle = p.color;
+    if (p.shape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, p.w/2, 0, Math.PI*2); ctx.fill(); }
+    else ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    ctx.restore();
+    p.y += p.speed; p.x += p.drift; p.angle += p.spin;
+    if (p.y > H + 20) resetPiece(p);
+  });
+  requestAnimationFrame(drawConfetti);
+}
+drawConfetti();
+
+// ── Floating bg hearts ────────────────────────────────────────────
+const bgH = document.getElementById('bgH');
+['💗','💕','🌸','✨','🎓','🎀'].forEach(s => {
+  for (let i=0;i<4;i++) {
+    const el = document.createElement('div');
+    el.className='bh'; el.textContent=s;
+    el.style.cssText = `left:${Math.random()*100}vw;font-size:${12+Math.random()*12}px;animation-duration:${10+Math.random()*10}s;animation-delay:${Math.random()*15}s`;
+    bgH.appendChild(el);
+  }
+});
+
+// ── Music ─────────────────────────────────────────────────────────
+const audio = document.getElementById('audio');
+audio.volume = 0.6;
+let playing = true, muted = false;
+
+function updateUI() {
+  document.getElementById('playBtn').textContent = playing ? '⏸️' : '▶️';
+  document.getElementById('disc').classList.toggle('paused', !playing);
+}
+function togglePlay() {
+  playing ? audio.pause() : audio.play().catch(()=>{});
+  playing = !playing; updateUI();
+}
+function setVol(v) {
+  audio.volume = v;
+  document.getElementById('muteBtn').textContent = v==0?'🔇':v<0.5?'🔉':'🔊';
+}
+function toggleMute() {
+  muted = !muted; audio.muted = muted;
+  document.getElementById('muteBtn').textContent = muted?'🔇':'🔊';
+}
+
+// Try autoplay; if blocked wait for click
+audio.play().then(()=>{ playing=true; updateUI(); }).catch(()=>{ playing=false; updateUI(); });
+document.addEventListener('click', ()=>{ if(!playing){ audio.play().catch(()=>{}); playing=true; updateUI(); } }, {once:true});
+</script>
+</body>
+</html>
